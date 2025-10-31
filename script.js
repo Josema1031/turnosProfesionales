@@ -866,7 +866,7 @@ tablaBody.addEventListener('click', async (e) => {
       mostrarToast('El paciente no tiene número de teléfono registrado.', 'warn');
       return;
     }
-    const mensaje = `Hola ${t.nombre}, te recordamos tu turno con el/la ${t.profesion} el día ${t.fecha} es a las ${t.hora}.`;
+    const mensaje = `Hola ${t.nombre}, te recordamos tu turno con el/la ${t.profesion} el día ${t.fecha} a las ${t.hora}.`;
     const url = `https://wa.me/${t.telefono.replace(/\D/g, '')}?text=${encodeURIComponent(mensaje)}`;
     window.open(url, '_blank');
     mostrarToast('Redirigiendo a WhatsApp...', 'info');
@@ -1374,17 +1374,6 @@ setInterval(async () => {
   await crearBackupAutomatico();
   await limpiarBackupsViejos();
 }, 6 * 60 * 60 * 1000);
-
-// ⏱️ Ejecutar también 30 segundos después del login (para test)
-setTimeout(async () => {
-  await crearBackupAutomatico();
-  await limpiarBackupsViejos();
-}, 30000);
-
-
-// ⏱️ Ejecutar también 30 segundos después del login (para test)
-setTimeout(() => crearBackupAutomatico(), 30000);
-
 
 
 // 🧠 Esperar 10 segundos tras cargar la página antes de enviar recordatorios automáticos
