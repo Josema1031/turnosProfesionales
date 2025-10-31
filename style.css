@@ -107,6 +107,47 @@ footer { text-align:center; padding: 16px; color:#4b5563; font-size:.92rem; }
   background-color: var(--c1d) !important;
 }
 
+/* ===== 🔧 Corrección Responsive para FullCalendar ===== */
+.fc-header-toolbar {
+  flex-wrap: wrap !important;              /* Permite que los botones bajen de línea */
+  justify-content: center !important;      /* Centra los botones y el título */
+  gap: 8px !important;                     /* Espaciado entre elementos */
+  text-align: center;
+}
+
+.fc-toolbar-chunk {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.fc-button-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.fc .fc-button {
+  font-size: 0.85rem !important;
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+}
+
+@media (max-width: 600px) {
+  .fc-header-toolbar {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .fc-toolbar-title {
+    font-size: 1rem !important;
+  }
+}
+
+
 /* ===== Modal Detalle ===== */
 .modal {
   display: none;
@@ -338,6 +379,17 @@ footer { text-align:center; padding: 16px; color:#4b5563; font-size:.92rem; }
   border: 1px solid rgba(0,0,0,0.05);
 }
 
+/* 🎨 Título con estilo profesional */
+.panel-admin h2 {
+  background: linear-gradient(135deg, #007bff, #00d4ff);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
 .panel-title {
   font-size: 1.25rem;
   font-weight: 600;
@@ -355,15 +407,20 @@ footer { text-align:center; padding: 16px; color:#4b5563; font-size:.92rem; }
   margin-bottom: 16px;
 }
 
+/* 🧭 Contenedor que permite desplazamiento lateral si fuera necesario */
 .tabla-admin-wrapper {
+  width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
 }
 
+/* 🧱 Tabla base */
 .tabla-admin {
   width: 100%;
   border-collapse: collapse;
   font-size: .9rem;
-  min-width: 480px;
+  min-width: 100%; /* ✅ Se eliminó el ancho fijo de 480px */
 }
 
 .tabla-admin thead th {
@@ -390,6 +447,7 @@ footer { text-align:center; padding: 16px; color:#4b5563; font-size:.92rem; }
   background: #f9fafb;
 }
 
+/* 🏷️ Insignias de rol */
 .badge-rol {
   display: inline-block;
   font-size: .75rem;
@@ -410,6 +468,7 @@ footer { text-align:center; padding: 16px; color:#4b5563; font-size:.92rem; }
   box-shadow: 0 8px 24px rgba(16,185,129,.35);
 }
 
+/* 🔘 Botones */
 .btn-rol {
   border: 0;
   border-radius: 8px;
@@ -437,12 +496,57 @@ footer { text-align:center; padding: 16px; color:#4b5563; font-size:.92rem; }
   filter: brightness(1.07);
 }
 
+/* 🧩 Modo responsive profesional */
+@media (max-width: 600px) {
+  .tabla-admin {
+    display: block;
+    border: 0;
+  }
+
+  .tabla-admin thead {
+    display: none; /* Oculta encabezados */
+  }
+
+  .tabla-admin tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tabla-admin tr {
+    display: block;
+    background: #f8faff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    padding: 12px;
+    margin-top: 8px; /* ✅ Separación entre tarjetas */
+  }
+
+  .tabla-admin td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 0;
+    padding: 6px 0;
+    font-size: 0.9rem;
+    white-space: normal !important; /* ✅ Permite salto de línea */
+    word-break: break-word; /* ✅ Corta textos largos (emails) */
+  }
+
+  .tabla-admin td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #007bff;
+  }
+}
+
 .tabla-vacia {
   text-align:center;
   font-size:.9rem;
   color:#6b7280;
   padding:20px;
 }
+
 
 
 #panelBackups {

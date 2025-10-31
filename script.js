@@ -65,7 +65,7 @@ btnLogin?.addEventListener('click', async () => {
   try {
     await signInWithEmailAndPassword(auth, email, pass);
     msgAuth.textContent = '';
-    mostrarToast(`Bienvenido ${email}`, 'success');
+
   } catch (err) {
     console.error(err);
     msgAuth.textContent = 'Error: ' + (err.message.includes('auth/invalid-credential')
@@ -242,7 +242,7 @@ function mostrarToastConfirmacion(mensaje, onConfirm, duracion = 8000) {
   toast.querySelector(`#${uniqueId}_cancel`).onclick = () => {
     clearTimeout(timer);
     toast.remove();
-    mostrarToast('Operación cancelada.', 'warn', 3000);
+    //mostrarToast('Operación cancelada.', 'warn', 3000);
   };
 }
 
@@ -494,17 +494,17 @@ function renderPanelAdmin() {
 
   escucharUsuariosRealtime((usuarios) => {
     tbody.innerHTML = usuarios.map(u => `
-      <tr>
-        <td>${u.email}</td>
-        <td>${u.rol}</td>
-        <td>
-          ${u.rol === 'admin'
+  <tr>
+    <td data-label="Email">${u.email}</td>
+    <td data-label="Rol">${u.rol}</td>
+    <td data-label="Acción">
+      ${u.rol === 'admin'
         ? `<button class="btn warn" onclick="cambiarRol('${u.uid}','profesional')">Quitar Admin</button>`
-        : `<button class="btn ok" onclick="cambiarRol('${u.uid}','admin')">Hacer Admin</button>`
-      }
-        </td>
-      </tr>
-    `).join('');
+        : `<button class="btn ok" onclick="cambiarRol('${u.uid}','admin')">Hacer Admin</button>`}
+    </td>
+  </tr>
+`).join('');
+
   });
 
   // 🚀 Mostrar panel de backups al mismo tiempo
@@ -703,16 +703,43 @@ function renderResumen() {
 // =====================
 // 🧩 ETAPA 20B — Validación de Turnos Duplicados
 // =====================
-async function verificarTurnoDuplicado(fecha, hora, profesion) {
+// =====================
+// 🧩 Validación de Turnos Duplicados + Intervalo Mínimo (30 min)
+// =====================
+async function verificarTurnoDuplicado(fecha, hora, profesion, excluirId = null) {
   const q = query(
     collection(db, "turnos"),
     where("fecha", "==", fecha),
-    where("hora", "==", hora),
     where("profesion", "==", profesion)
   );
+
   const snap = await getDocs(q);
-  return !snap.empty;
+  if (snap.empty) return false;
+
+  // Convertir hora actual a minutos
+  const [h, m] = hora.split(":").map(Number);
+  const minutosActual = h * 60 + m;
+
+  for (const docu of snap.docs) {
+    if (docu.id === excluirId) continue; // Ignorar el turno que se está editando
+    const t = docu.data();
+    if (!t.hora) continue;
+
+    const [hExist, mExist] = t.hora.split(":").map(Number);
+    const minutosExist = hExist * 60 + mExist;
+
+    const diferencia = Math.abs(minutosActual - minutosExist);
+
+    // 🔸 Si es el mismo horario o dentro de 30 min, bloquear
+    if (diferencia < 30) {
+      console.warn(`⏰ Conflicto: turno existente a las ${t.hora} (${diferencia} min de diferencia)`);
+      return true;
+    }
+  }
+
+  return false;
 }
+
 
 // =====================
 // FORMULARIO
@@ -739,12 +766,17 @@ form.addEventListener('submit', async e => {
     mostrarToast('Por favor completa todos los campos obligatorios.', 'error');
     return;
   }
-
-  // 🧩 Verificar duplicado
-  if (await verificarTurnoDuplicado(fecha, hora, profesion)) {
+  // 🧩 Verificar duplicado (solo si no estamos editando o si cambió fecha/hora/profesional)
+  if (!editId && await verificarTurnoDuplicado(fecha, hora, profesion)) {
     mostrarToast('Ya existe un turno para esa fecha, hora y profesional.', 'warn');
     return;
   }
+
+  if (editId && await verificarTurnoDuplicado(fecha, hora, profesion, editId)) {
+    mostrarToast('Ya existe otro turno con esa fecha, hora y profesional.', 'warn');
+    return;
+  }
+
 
   // 🧩 Bloquear botón mientras guarda
   const btnGuardar = document.querySelector('button[type="submit"]');
@@ -801,6 +833,8 @@ tablaBody.addEventListener('click', async (e) => {
 
   if (act === 'edit') {
     document.getElementById('nombre').value = t.nombre;
+    document.getElementById('telefono').value = t.telefono;
+    document.getElementById('emailPaciente').value = t.emailPaciente;
     document.getElementById('profesion').value = t.profesion;
     document.getElementById('fecha').value = t.fecha;
     document.getElementById('hora').value = t.hora;
@@ -832,7 +866,7 @@ tablaBody.addEventListener('click', async (e) => {
       mostrarToast('El paciente no tiene número de teléfono registrado.', 'warn');
       return;
     }
-    const mensaje = `Hola ${t.nombre}, te recordamos tu turno con el/la ${t.profesion} el día ${t.fecha} a las ${t.hora}.`;
+    const mensaje = `Hola ${t.nombre}, te recordamos tu turno con el/la ${t.profesion} el día ${t.fecha} es a las ${t.hora}.`;
     const url = `https://wa.me/${t.telefono.replace(/\D/g, '')}?text=${encodeURIComponent(mensaje)}`;
     window.open(url, '_blank');
     mostrarToast('Redirigiendo a WhatsApp...', 'info');
